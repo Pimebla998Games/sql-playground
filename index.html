@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Playground — Aprende y Practica</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --surface2: #1e2029;
+    --border: #2a2d3a;
+    --border2: #3a3d4e;
+    --accent: #5b8dee;
+    --accent2: #7c6fcd;
+    --green: #3ecf8e;
+    --red: #f55f5f;
+    --yellow: #f5a623;
+    --text: #e8eaf0;
+    --text2: #8b90a7;
+    --text3: #565a72;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .badge {
+    background: rgba(91,141,238,0.15);
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid rgba(91,141,238,0.3);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* LAYOUT */
+  .app {
+    display: flex;
+    flex: 1;
+    height: calc(100vh - 60px);
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+
+  .db-select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b90a7' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    transition: border-color .2s;
+  }
+  .db-select:focus, .db-select:hover { border-color: var(--accent); }
+
+  /* FILTER */
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-tab {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .filter-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-tab.active { background: rgba(91,141,238,0.15); border-color: var(--accent); color: var(--accent); }
+
+  /* EXERCISE LIST */
+  .exercise-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+
+  .exercise-list::-webkit-scrollbar { width: 4px; }
+  .exercise-list::-webkit-scrollbar-track { background: transparent; }
+  .exercise-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  .exercise-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s;
+    border: 1px solid transparent;
+    margin-bottom: 2px;
+  }
+  .exercise-item:hover { background: var(--surface2); }
+  .exercise-item.active { background: var(--surface2); border-color: var(--border2); }
+  .exercise-item.solved .status-dot { background: var(--green); }
+  .exercise-item.failed .status-dot { background: var(--red); }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border2);
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .exercise-info { flex: 1; min-width: 0; }
+
+  .exercise-num {
+    font-size: 0.65rem;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-bottom: 2px;
+  }
+
+  .exercise-title {
+    font-size: 0.8rem;
+    color: var(--text);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .exercise-tag {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .tag-easy { background: rgba(62,207,142,0.15); color: var(--green); }
+  .tag-medium { background: rgba(245,166,35,0.15); color: var(--yellow); }
+  .tag-hard { background: rgba(245,95,95,0.15); color: var(--red); }
+
+  /* MAIN AREA */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .exercise-panel {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .exercise-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .exercise-number-badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    background: var(--surface2);
+    color: var(--text3);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .exercise-category-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent2);
+    background: rgba(124,111,205,0.12);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(124,111,205,0.25);
+  }
+
+  .exercise-question {
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  /* EDITOR AREA */
+  .editor-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 1.5rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toolbar-label {
+    font-size: 0.7rem;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-right: auto;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    border: none;
+    outline: none;
+  }
+
+  .btn-run {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(91,141,238,0.35);
+  }
+  .btn-run:hover { background: #4a7de0; box-shadow: 0 2px 18px rgba(91,141,238,0.5); }
+  .btn-run:active { transform: scale(0.97); }
+
+  .btn-check {
+    background: rgba(62,207,142,0.15);
+    color: var(--green);
+    border: 1px solid rgba(62,207,142,0.3);
+  }
+  .btn-check:hover { background: rgba(62,207,142,0.25); }
+
+  .btn-hint {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-hint:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-clear {
+    background: transparent;
+    color: var(--text3);
+    border: 1px solid var(--border);
+  }
+  .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+  /* EDITOR */
+  .editor-container {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+  }
+
+  #sql-editor {
+    width: 100%;
+    height: 100%;
+    min-height: 160px;
+    background: #0a0b0f;
+    color: #cdd6f4;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    padding: 1.25rem 1.5rem;
+    border: none;
+    outline: none;
+    resize: none;
+    tab-size: 2;
+    caret-color: var(--accent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  #sql-editor::placeholder { color: var(--text3); }
+  #sql-editor::-webkit-scrollbar { width: 4px; }
+  #sql-editor::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  /* RESULTS SECTION */
+  .results-section {
+    height: 220px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .results-tabs {
+    display: flex;
+    align-items: center;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    gap: 0;
+  }
+
+  .results-tab {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text3);
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .15s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .results-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .results-tab:hover:not(.active) { color: var(--text2); }
+
+  .results-status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+  }
+
+  .status-pill {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: none;
+  }
+  .status-pill.correct { display: flex; background: rgba(62,207,142,0.15); color: var(--green); border: 1px solid rgba(62,207,142,0.3); }
+  .status-pill.incorrect { display: flex; background: rgba(245,95,95,0.15); color: var(--red); border: 1px solid rgba(245,95,95,0.3); }
+  .status-pill.running { display: flex; background: rgba(91,141,238,0.15); color: var(--accent); border: 1px solid rgba(91,141,238,0.3); }
+  .status-pill.error { display: flex; background: rgba(245,166,35,0.15); color: var(--yellow); border: 1px solid rgba(245,166,35,0.3); }
+
+  .results-content {
+    flex: 1;
+    overflow: auto;
+    padding: 0;
+  }
+  .results-content::-webkit-scrollbar { width: 4px; height: 4px; }
+  .results-content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  .result-table-wrap {
+    overflow: auto;
+    padding: 0.75rem 1.5rem;
+  }
+
+  .result-table {
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .result-table th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-weight: 600;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .result-table td {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .result-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  .result-table tr:hover td { background: rgba(91,141,238,0.05); }
+
+  .null-value { color: var(--text3); font-style: italic; }
+
+  .result-message {
+    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-message.error { color: var(--red); }
+  .result-message.success { color: var(--green); }
+  .result-message.info { color: var(--text2); }
+
+  /* SCHEMA PANEL */
+  .schema-panel {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  .schema-panel::-webkit-scrollbar { width: 4px; }
+  .schema-panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  .schema-title {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .schema-table {
+    margin-bottom: 1rem;
+  }
+
+  .schema-table-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: var(--mono);
+    margin-bottom: 4px;
+    cursor: pointer;
+  }
+
+  .schema-table-name::before {
+    content: '▸';
+    font-size: 0.6rem;
+    color: var(--text3);
+    transition: transform .15s;
+  }
+  .schema-table-name.open::before { transform: rotate(90deg); }
+
+  .schema-columns { padding-left: 16px; }
+
+  .schema-col {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    color: var(--text2);
+    padding: 2px 0;
+  }
+
+  .schema-col-type {
+    font-size: 0.62rem;
+    color: var(--text3);
+    background: var(--surface2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: auto;
+  }
+
+  .schema-col-pk { color: var(--yellow); }
+
+  /* HINT BOX */
+  .hint-box {
+    background: rgba(91,141,238,0.08);
+    border: 1px solid rgba(91,141,238,0.2);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.82rem;
+    color: var(--text2);
+    line-height: 1.5;
+    margin: 0.75rem 1.5rem;
+    display: none;
+  }
+  .hint-box.visible { display: block; }
+
+  /* EXPECTED RESULT */
+  .expected-section {
+    padding: 0.75rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .expected-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0.6rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text3);
+  }
+
+  .progress-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-bar-wrap {
+    width: 120px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 60px;
+    right: 2rem;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 999;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all .3s ease;
+    pointer-events: none;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.correct { background: rgba(62,207,142,0.15); border: 1px solid rgba(62,207,142,0.4); color: var(--green); }
+  .toast.incorrect { background: rgba(245,95,95,0.15); border: 1px solid rgba(245,95,95,0.4); color: var(--red); }
+  .toast.info { background: rgba(91,141,238,0.15); border: 1px solid rgba(91,141,238,0.4); color: var(--accent); }
+
+  /* LOADING */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+    z-index: 999;
+  }
+
+  .loading-spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    color: var(--text2);
+    font-size: 0.85rem;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .schema-panel { display: none; }
+    .sidebar { width: 240px; min-width: 240px; }
+  }
+  @media (max-width: 600px) {
+    .sidebar { display: none; }
+    .app { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="loading-spinner"></div>
+  <p class="loading-text">Cargando SQLite...</p>
+</div>
+
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">⬡</div>
+    SQL <span>Playground</span>
+  </a>
+  <div class="header-right">
+    <span class="badge">SQLite</span>
+    <span class="badge" id="solved-badge">0 / 0 resueltos</span>
+  </div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Base de datos</div>
+      <select class="db-select" id="db-select">
+        <option value="jardineria">🌿 Jardinería</option>
+        <option value="tienda">🛒 Tienda Online</option>
+        <option value="universidad">🎓 Universidad</option>
+      </select>
+    </div>
+    <div class="filter-tabs" id="filter-tabs">
+      <button class="filter-tab active" data-filter="all">Todos</button>
+      <button class="filter-tab" data-filter="sencilla">Sencillas</button>
+      <button class="filter-tab" data-filter="join">JOINs</button>
+      <button class="filter-tab" data-filter="resumen">Resumen</button>
+      <button class="filter-tab" data-filter="subconsulta">Subconsultas</button>
+    </div>
+    <div class="exercise-list" id="exercise-list"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="exercise-panel" id="exercise-panel">
+      <div class="exercise-meta">
+        <span class="exercise-number-badge" id="ex-num">#1</span>
+        <span class="exercise-category-badge" id="ex-cat">Sencilla</span>
+      </div>
+      <p class="exercise-question" id="ex-question">Selecciona un ejercicio del panel izquierdo para comenzar.</p>
+    </div>
+
+    <div class="editor-area">
+      <div class="editor-toolbar">
+        <span class="toolbar-label">query.sql</span>
+        <button class="btn btn-hint" id="btn-hint" onclick="toggleHint()">💡 Pista</button>
+        <button class="btn btn-clear" onclick="clearEditor()">✕ Limpiar</button>
+        <button class="btn btn-check" onclick="checkAnswer()">✓ Verificar</button>
+        <button class="btn btn-run" onclick="runQuery()">▶ Ejecutar</button>
+      </div>
+      <div class="hint-box" id="hint-box"></div>
+      <div class="editor-container">
+        <textarea id="sql-editor" placeholder="-- Escribe tu consulta SQL aquí...
+-- Pulsa ▶ Ejecutar o Ctrl+Enter para ejecutar
+-- Pulsa ✓ Verificar para comprobar tu respuesta
+
+SELECT * FROM ..." spellcheck="false"></textarea>
+      </div>
+
+      <div class="results-section">
+        <div class="results-tabs">
+          <div class="results-tab active" onclick="showTab('output')">Resultado</div>
+          <div class="results-tab" onclick="showTab('expected')">Resultado esperado</div>
+          <div class="results-status">
+            <span class="status-pill" id="status-pill">—</span>
+          </div>
+        </div>
+        <div class="results-content" id="results-content">
+          <div class="result-message info">
+            Ejecuta una consulta para ver los resultados aquí.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCHEMA PANEL -->
+  <aside class="schema-panel" id="schema-panel">
+    <div class="schema-title">Esquema</div>
+    <div id="schema-content"></div>
+  </aside>
+</div>
+
+<footer>
+  <span>SQL Playground — Aprende SQL con ejercicios prácticos</span>
+  <div class="progress-info">
+    <span id="progress-text">0% completado</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- sql.js via CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+
+<script>
+// ─── DATABASES ────────────────────────────────────────────────────────────────
+const DATABASES = {
+  jardineria: {
+    name: 'Jardinería',
+    schema: {
+      oficina: ['codigo_oficina TEXT PK','ciudad TEXT','pais TEXT','telefono TEXT'],
+      empleado: ['codigo_empleado INT PK','nombre TEXT','apellido TEXT','cargo TEXT','codigo_jefe INT','codigo_oficina TEXT'],
+      cliente: ['codigo_cliente INT PK','nombre_cliente TEXT','ciudad TEXT','pais TEXT','limite_credito DECIMAL','codigo_empleado INT'],
+      pedido: ['codigo_pedido INT PK','fecha_pedido DATE','fecha_esperada DATE','estado TEXT','codigo_cliente INT'],
+      detalle_pedido: ['codigo_pedido INT PK','codigo_producto TEXT PK','cantidad INT','precio_unidad DECIMAL'],
+      producto: ['codigo_producto TEXT PK','nombre TEXT','gama TEXT','dimensiones TEXT','precio_venta DECIMAL','precio_proveedor DECIMAL'],
+      pago: ['codigo_cliente INT PK','forma_pago TEXT','id_transaccion TEXT PK','total DECIMAL'],
+    },
+    setup: `
+      CREATE TABLE oficina(codigo_oficina TEXT PRIMARY KEY, ciudad TEXT, pais TEXT, telefono TEXT);
+      INSERT INTO oficina VALUES('BCN-ES','Barcelona','España','+34 93 555 1234'),('MAD-ES','Madrid','España','+34 91 555 5678'),('PAR-FR','París','Francia','+33 1 555 9999'),('LON-UK','Londres','Reino Unido','+44 20 555 4321'),('NYC-US','Nueva York','EEUU','+1 212 555 0001');
+
+      CREATE TABLE empleado(codigo_empleado INT PRIMARY KEY, nombre TEXT, apellido TEXT, cargo TEXT, codigo_jefe INT, codigo_oficina TEXT);
+      INSERT INTO empleado VALUES(1,'Marcos','García','Director General',NULL,'MAD-ES'),(2,'Ana','López','Director de Ventas',1,'MAD-ES'),(3,'Carlos','Martín','Representante de Ventas',2,'BCN-ES'),(4,'Laura','Pérez','Representante de Ventas',2,'MAD-ES'),(5,'Pierre','Dupont','Representante de Ventas',2,'PAR-FR'),(6,'Emma','Smith','Representante de Ventas',2,'LON-UK'),(7,'John','Doe','Representante de Ventas',2,'NYC-US');
+
+      CREATE TABLE cliente(codigo_cliente INT PRIMARY KEY, nombre_cliente TEXT, ciudad TEXT, pais TEXT, limite_credito DECIMAL, codigo_empleado INT);
+      INSERT INTO cliente VALUES(1,'Jardines del Norte S.L.','Madrid','España',50000,4),(2,'Fleurs de Paris','París','Francia',30000,5),(3,'Green Gardens Ltd','Londres','Reino Unido',45000,6),(4,'NYC Blooms Inc','Nueva York','EEUU',60000,7),(5,'Plantas y Más','Barcelona','España',25000,3),(6,'La Fleur Dorée','Lyon','Francia',20000,5),(7,'Botanica BCN','Barcelona','España',35000,3);
+
+      CREATE TABLE pedido(codigo_pedido INT PRIMARY KEY, fecha_pedido DATE, fecha_esperada DATE, estado TEXT, codigo_cliente INT);
+      INSERT INTO pedido VALUES(1,'2024-01-10','2024-01-20','Entregado',1),(2,'2024-01-15','2024-01-25','Entregado',2),(3,'2024-02-01','2024-02-10','En proceso',3),(4,'2024-02-05','2024-02-15','Pendiente',4),(5,'2024-02-10','2024-02-20','Entregado',5),(6,'2024-03-01','2024-03-10','Cancelado',1),(7,'2024-03-15','2024-03-25','Entregado',6);
+
+      CREATE TABLE producto(codigo_producto TEXT PRIMARY KEY, nombre TEXT, gama TEXT, dimensiones TEXT, precio_venta DECIMAL, precio_proveedor DECIMAL);
+      INSERT INTO producto VALUES('OR-001','Orquídea Phalaenopsis','Ornamentales','30x20x15 cm',45.00,18.00),('OR-002','Orquídea Dendrobium','Ornamentales','25x15x12 cm',38.00,15.00),('AR-001','Árbol del Dinero','Árboles',NULL,120.00,60.00),('FL-001','Tulipán Rojo','Flores frescas','15x5 cm',3.50,1.20),('FL-002','Rosa Blanca','Flores frescas','40x5 cm',5.00,1.80),('SU-001','Suculenta Mix','Suculentas','10x10x8 cm',12.00,4.00),('HE-001','Helechos variados','Herbáceas','35x25x20 cm',22.00,9.00);
+
+      CREATE TABLE detalle_pedido(codigo_pedido INT, codigo_producto TEXT, cantidad INT, precio_unidad DECIMAL, PRIMARY KEY(codigo_pedido,codigo_producto));
+      INSERT INTO detalle_pedido VALUES(1,'OR-001',10,45.00),(1,'FL-001',50,3.50),(2,'FL-002',30,5.00),(2,'SU-001',20,12.00),(3,'AR-001',5,120.00),(4,'OR-002',15,38.00),(5,'HE-001',8,22.00),(5,'FL-001',100,3.50),(6,'FL-002',20,5.00),(7,'OR-001',12,45.00),(7,'SU-001',25,12.00);
+
+      CREATE TABLE pago(codigo_cliente INT, forma_pago TEXT, id_transaccion TEXT, total DECIMAL, PRIMARY KEY(codigo_cliente,id_transaccion));
+      INSERT INTO pago VALUES(1,'Transferencia','TRX-001',625.00),(2,'Tarjeta','TRX-002',390.00),(3,'Transferencia','TRX-003',600.00),(4,'Cheque','TRX-004',570.00),(5,'Tarjeta','TRX-005',526.00),(6,'Transferencia','TRX-006',840.00);
+    `,
+    exercises: [
+      {id:1,title:'Todos los clientes',category:'sencilla',difficulty:'easy',question:'Obtén el nombre y el país de todos los clientes.',hint:'Usa SELECT con las columnas nombre_cliente y pais de la tabla cliente.',answer:'SELECT nombre_cliente, pais FROM cliente'},
+      {id:2,title:'Clientes en España',category:'sencilla',difficulty:'easy',question:'Lista todos los clientes cuyo país sea España.',hint:'Usa WHERE pais = \'España\'.',answer:'SELECT * FROM cliente WHERE pais = \'España\''},
+      {id:3,title:'Clientes por límite de crédito',category:'sencilla',difficulty:'easy',question:'Obtén los clientes ordenados por límite de crédito de mayor a menor.',hint:'Usa ORDER BY limite_credito DESC.',answer:'SELECT * FROM cliente ORDER BY limite_credito DESC'},
+      {id:4,title:'Pedidos entregados',category:'sencilla',difficulty:'easy',question:'¿Cuántos pedidos tienen estado "Entregado"?',hint:'Usa COUNT(*) y WHERE estado = \'Entregado\'.',answer:'SELECT COUNT(*) AS total_entregados FROM pedido WHERE estado = \'Entregado\''},
+      {id:5,title:'Empleados por oficina',category:'join',difficulty:'medium',question:'Lista los empleados junto con la ciudad de su oficina.',hint:'Usa INNER JOIN entre empleado y oficina usando codigo_oficina.',answer:'SELECT e.nombre, e.apellido, e.cargo, o.ciudad FROM empleado e JOIN oficina o ON e.codigo_oficina = o.codigo_oficina'},
+      {id:6,title:'Clientes con sus pedidos',category:'join',difficulty:'medium',question:'Obtén el nombre del cliente y el estado de cada pedido.',hint:'Haz JOIN entre cliente y pedido por codigo_cliente.',answer:'SELECT c.nombre_cliente, p.estado, p.fecha_pedido FROM cliente c JOIN pedido p ON c.codigo_cliente = p.codigo_cliente'},
+      {id:7,title:'Total de ventas por producto',category:'resumen',difficulty:'medium',question:'Calcula el total de ventas (cantidad × precio) por cada producto.',hint:'Usa SUM(cantidad * precio_unidad) y agrupa por codigo_producto.',answer:'SELECT codigo_producto, SUM(cantidad * precio_unidad) AS total_ventas FROM detalle_pedido GROUP BY codigo_producto'},
+      {id:8,title:'Clientes con pedidos > 500€',category:'resumen',difficulty:'medium',question:'Obtén los clientes que tienen pagos con total superior a 500€.',hint:'Filtra en la tabla pago con WHERE total > 500.',answer:'SELECT c.nombre_cliente, p.total FROM cliente c JOIN pago p ON c.codigo_cliente = p.codigo_cliente WHERE p.total > 500'},
+      {id:9,title:'Oficinas sin empleados',category:'join',difficulty:'hard',question:'Lista las oficinas que no tienen ningún empleado asignado.',hint:'Usa LEFT JOIN entre oficina y empleado y filtra WHERE codigo_empleado IS NULL.',answer:'SELECT o.* FROM oficina o LEFT JOIN empleado e ON o.codigo_oficina = e.codigo_oficina WHERE e.codigo_empleado IS NULL'},
+      {id:10,title:'Productos más caros que la media',category:'subconsulta',difficulty:'hard',question:'Muestra los productos cuyo precio de venta supera el precio medio de todos los productos.',hint:'Usa una subconsulta: WHERE precio_venta > (SELECT AVG(precio_venta) FROM producto).',answer:'SELECT nombre, precio_venta FROM producto WHERE precio_venta > (SELECT AVG(precio_venta) FROM producto)'},
+      {id:11,title:'Clientes sin pedidos',category:'subconsulta',difficulty:'hard',question:'Encuentra los clientes que nunca han realizado ningún pedido.',hint:'Usa NOT IN con una subconsulta sobre pedido.',answer:'SELECT nombre_cliente FROM cliente WHERE codigo_cliente NOT IN (SELECT codigo_cliente FROM pedido)'},
+      {id:12,title:'Mejor cliente por país',category:'resumen',difficulty:'hard',question:'Para cada país, calcula el total pagado (suma de pagos) por todos sus clientes.',hint:'Haz JOIN entre cliente y pago, luego GROUP BY pais.',answer:'SELECT c.pais, SUM(p.total) AS total_pagado FROM cliente c JOIN pago p ON c.codigo_cliente = p.codigo_cliente GROUP BY c.pais ORDER BY total_pagado DESC'},
+    ]
+  },
+  tienda: {
+    name: 'Tienda Online',
+    schema: {
+      categoria: ['id INT PK','nombre TEXT','descripcion TEXT'],
+      producto: ['id INT PK','nombre TEXT','precio DECIMAL','stock INT','id_categoria INT'],
+      cliente: ['id INT PK','nombre TEXT','email TEXT','ciudad TEXT'],
+      orden: ['id INT PK','fecha DATE','id_cliente INT','total DECIMAL'],
+      linea_orden: ['id_orden INT PK','id_producto INT PK','cantidad INT','precio DECIMAL'],
+    },
+    setup: `
+      CREATE TABLE categoria(id INT PRIMARY KEY, nombre TEXT, descripcion TEXT);
+      INSERT INTO categoria VALUES(1,'Electrónica','Dispositivos y gadgets'),(2,'Ropa','Moda y accesorios'),(3,'Hogar','Artículos para el hogar'),(4,'Deportes','Material deportivo');
+
+      CREATE TABLE producto(id INT PRIMARY KEY, nombre TEXT, precio DECIMAL, stock INT, id_categoria INT);
+      INSERT INTO producto VALUES(1,'Laptop Pro 15',1299.99,15,1),(2,'Auriculares BT',89.99,50,1),(3,'Camiseta Sport',24.99,200,2),(4,'Vaqueros Slim',59.99,80,2),(5,'Cafetera Espresso',149.99,30,3),(6,'Aspirador Robot',299.99,20,3),(7,'Bicicleta MTB',549.99,10,4),(8,'Zapatillas Running',99.99,60,4),(9,'Tablet 10"',399.99,25,1),(10,'Sudadera Fleece',44.99,120,2);
+
+      CREATE TABLE cliente(id INT PRIMARY KEY, nombre TEXT, email TEXT, ciudad TEXT);
+      INSERT INTO cliente VALUES(1,'María García','maria@email.com','Madrid'),(2,'Carlos López','carlos@email.com','Barcelona'),(3,'Ana Martín','ana@email.com','Sevilla'),(4,'Pedro Ruiz','pedro@email.com','Madrid'),(5,'Lucía Pérez','lucia@email.com','Valencia'),(6,'David Sánchez','david@email.com','Bilbao');
+
+      CREATE TABLE orden(id INT PRIMARY KEY, fecha DATE, id_cliente INT, total DECIMAL);
+      INSERT INTO orden VALUES(1,'2024-01-05',1,1389.98),(2,'2024-01-12',2,149.98),(3,'2024-02-03',3,549.99),(4,'2024-02-14',1,299.99),(5,'2024-03-01',4,164.98),(6,'2024-03-20',5,1299.99),(7,'2024-04-01',2,44.99);
+
+      CREATE TABLE linea_orden(id_orden INT, id_producto INT, cantidad INT, precio DECIMAL, PRIMARY KEY(id_orden,id_producto));
+      INSERT INTO linea_orden VALUES(1,1,1,1299.99),(1,2,1,89.99),(2,3,2,24.99),(2,8,1,99.99),(3,7,1,549.99),(4,6,1,299.99),(5,8,1,99.99),(5,10,1,44.99),(5,3,1,24.99),(6,1,1,1299.99),(7,10,1,44.99);
+    `,
+    exercises: [
+      {id:1,title:'Todos los productos',category:'sencilla',difficulty:'easy',question:'Muestra todos los productos con su nombre y precio.',hint:'SELECT nombre, precio FROM producto',answer:'SELECT nombre, precio FROM producto'},
+      {id:2,title:'Productos baratos',category:'sencilla',difficulty:'easy',question:'Lista los productos con precio inferior a 100€.',hint:'Usa WHERE precio < 100.',answer:'SELECT nombre, precio FROM producto WHERE precio < 100'},
+      {id:3,title:'Productos por categoría',category:'join',difficulty:'medium',question:'Muestra el nombre del producto junto con el nombre de su categoría.',hint:'JOIN entre producto y categoria por id_categoria.',answer:'SELECT p.nombre, c.nombre AS categoria FROM producto p JOIN categoria c ON p.id_categoria = c.id'},
+      {id:4,title:'Clientes y sus órdenes',category:'join',difficulty:'medium',question:'Lista cada cliente con el total de sus órdenes.',hint:'JOIN entre cliente y orden por id_cliente.',answer:'SELECT c.nombre, SUM(o.total) AS total_comprado FROM cliente c JOIN orden o ON c.id = o.id_cliente GROUP BY c.id, c.nombre'},
+      {id:5,title:'Producto más vendido',category:'resumen',difficulty:'hard',question:'¿Cuál es el producto más vendido (mayor cantidad total vendida)?',hint:'Agrupa por id_producto y ordena por SUM(cantidad) DESC.',answer:'SELECT p.nombre, SUM(lo.cantidad) AS total_vendido FROM linea_orden lo JOIN producto p ON lo.id_producto = p.id GROUP BY lo.id_producto, p.nombre ORDER BY total_vendido DESC'},
+      {id:6,title:'Stock bajo',category:'sencilla',difficulty:'easy',question:'Lista los productos con stock menor a 20 unidades.',hint:'WHERE stock < 20.',answer:'SELECT nombre, stock FROM producto WHERE stock < 20 ORDER BY stock'},
+      {id:7,title:'Clientes sin órdenes',category:'subconsulta',difficulty:'hard',question:'Encuentra los clientes que no han realizado ninguna orden.',hint:'Usa NOT IN con subconsulta sobre la tabla orden.',answer:'SELECT nombre FROM cliente WHERE id NOT IN (SELECT id_cliente FROM orden)'},
+    ]
+  },
+  universidad: {
+    name: 'Universidad',
+    schema: {
+      departamento: ['id INT PK','nombre TEXT','facultad TEXT'],
+      profesor: ['id INT PK','nombre TEXT','especialidad TEXT','id_departamento INT'],
+      asignatura: ['id INT PK','nombre TEXT','creditos INT','id_departamento INT'],
+      estudiante: ['id INT PK','nombre TEXT','email TEXT','año_ingreso INT'],
+      matricula: ['id_estudiante INT PK','id_asignatura INT PK','nota DECIMAL','año INT'],
+    },
+    setup: `
+      CREATE TABLE departamento(id INT PRIMARY KEY, nombre TEXT, facultad TEXT);
+      INSERT INTO departamento VALUES(1,'Informática','Ingeniería'),(2,'Matemáticas','Ciencias'),(3,'Física','Ciencias'),(4,'Historia','Humanidades');
+
+      CREATE TABLE profesor(id INT PRIMARY KEY, nombre TEXT, especialidad TEXT, id_departamento INT);
+      INSERT INTO profesor VALUES(1,'Dr. Gómez','Bases de datos',1),(2,'Dra. Navarro','Algoritmos',1),(3,'Dr. Fernández','Álgebra',2),(4,'Dra. Castro','Estadística',2),(5,'Dr. Torres','Mecánica cuántica',3),(6,'Dra. Ramos','Historia medieval',4);
+
+      CREATE TABLE asignatura(id INT PRIMARY KEY, nombre TEXT, creditos INT, id_departamento INT);
+      INSERT INTO asignatura VALUES(1,'Bases de Datos',6,1),(2,'Estructuras de Datos',6,1),(3,'Álgebra Lineal',6,2),(4,'Cálculo',6,2),(5,'Física Cuántica',6,3),(6,'Historia de España',6,4),(7,'Programación Web',4,1);
+
+      CREATE TABLE estudiante(id INT PRIMARY KEY, nombre TEXT, email TEXT, año_ingreso INT);
+      INSERT INTO estudiante VALUES(1,'Alba González','alba@uni.es',2022),(2,'Iván Romero','ivan@uni.es',2021),(3,'Sofía Díaz','sofia@uni.es',2022),(4,'Jaime Herrero','jaime@uni.es',2023),(5,'Elena Moreno','elena@uni.es',2021),(6,'Tomás Ruiz','tomas@uni.es',2023);
+
+      CREATE TABLE matricula(id_estudiante INT, id_asignatura INT, nota DECIMAL, año INT, PRIMARY KEY(id_estudiante,id_asignatura));
+      INSERT INTO matricula VALUES(1,1,8.5,2023),(1,2,7.0,2023),(1,3,9.0,2023),(2,1,6.5,2023),(2,4,7.8,2023),(3,1,5.0,2023),(3,2,8.0,2023),(3,5,9.5,2023),(4,6,7.5,2024),(5,1,9.0,2022),(5,2,8.5,2022),(5,3,7.0,2022),(6,7,6.0,2024);
+    `,
+    exercises: [
+      {id:1,title:'Todos los estudiantes',category:'sencilla',difficulty:'easy',question:'Lista todos los estudiantes con su nombre y año de ingreso.',hint:'SELECT nombre, año_ingreso FROM estudiante.',answer:'SELECT nombre, año_ingreso FROM estudiante'},
+      {id:2,title:'Notas de un estudiante',category:'sencilla',difficulty:'easy',question:'Obtén todas las notas de la estudiante "Alba González" (id=1).',hint:'WHERE id_estudiante = 1 en la tabla matricula.',answer:'SELECT * FROM matricula WHERE id_estudiante = 1'},
+      {id:3,title:'Media de notas por asignatura',category:'resumen',difficulty:'medium',question:'Calcula la nota media de cada asignatura.',hint:'AVG(nota) GROUP BY id_asignatura.',answer:'SELECT a.nombre, ROUND(AVG(m.nota),2) AS nota_media FROM matricula m JOIN asignatura a ON m.id_asignatura = a.id GROUP BY m.id_asignatura, a.nombre ORDER BY nota_media DESC'},
+      {id:4,title:'Asignaturas con profesores',category:'join',difficulty:'medium',question:'Muestra cada asignatura con el departamento al que pertenece.',hint:'JOIN entre asignatura y departamento.',answer:'SELECT a.nombre, d.nombre AS departamento, d.facultad FROM asignatura a JOIN departamento d ON a.id_departamento = d.id'},
+      {id:5,title:'Estudiantes con nota > 8',category:'subconsulta',difficulty:'hard',question:'Lista los estudiantes que tienen al menos una nota superior a 8.',hint:'IN con subconsulta: WHERE id IN (SELECT id_estudiante FROM matricula WHERE nota > 8).',answer:'SELECT DISTINCT e.nombre FROM estudiante e WHERE e.id IN (SELECT id_estudiante FROM matricula WHERE nota > 8)'},
+      {id:6,title:'Profesores sin asignar',category:'join',difficulty:'medium',question:'Muestra los profesores y el nombre de su departamento.',hint:'JOIN entre profesor y departamento.',answer:'SELECT p.nombre, p.especialidad, d.nombre AS departamento FROM profesor p JOIN departamento d ON p.id_departamento = d.id'},
+    ]
+  }
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let db = null;
+let SQL = null;
+let currentDb = 'jardineria';
+let currentExercise = null;
+let activeTab = 'output';
+let solved = {};
+let filterCategory = 'all';
+let hintVisible = false;
+let lastResult = null;
+let lastExpected = null;
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    SQL = await initSqlJs({ locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${file}` });
+    await loadDatabase(currentDb);
+    document.getElementById('loading').style.display = 'none';
+    renderExercises();
+    renderSchema();
+    loadExercise(0);
+  } catch(e) {
+    document.querySelector('.loading-text').textContent = 'Error al cargar SQLite: ' + e.message;
+  }
+}
+
+async function loadDatabase(dbKey) {
+  if(db) db.close();
+  db = new SQL.Database();
+  db.run(DATABASES[dbKey].setup);
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderExercises() {
+  const dbData = DATABASES[currentDb];
+  const list = document.getElementById('exercise-list');
+  const exercises = dbData.exercises.filter(e => filterCategory === 'all' || e.category === filterCategory);
+  
+  list.innerHTML = '';
+  exercises.forEach((ex, i) => {
+    const solvedKey = currentDb + '_' + ex.id;
+    const isSolved = solved[solvedKey];
+    const div = document.createElement('div');
+    div.className = 'exercise-item' + (isSolved ? ' solved' : '') + (currentExercise && currentExercise.id === ex.id ? ' active' : '');
+    div.innerHTML = `
+      <div class="status-dot"></div>
+      <div class="exercise-info">
+        <div class="exercise-num">#${ex.id}</div>
+        <div class="exercise-title">${ex.title}</div>
+      </div>
+      <span class="exercise-tag tag-${ex.difficulty}">${ex.difficulty === 'easy' ? 'Fácil' : ex.difficulty === 'medium' ? 'Media' : 'Difícil'}</span>
+    `;
+    div.onclick = () => loadExercise(dbData.exercises.indexOf(ex));
+    list.appendChild(div);
+  });
+}
+
+function renderSchema() {
+  const schema = DATABASES[currentDb].schema;
+  const container = document.getElementById('schema-content');
+  container.innerHTML = '';
+  
+  for(const [table, cols] of Object.entries(schema)) {
+    const div = document.createElement('div');
+    div.className = 'schema-table';
+    const nameDiv = document.createElement('div');
+    nameDiv.className = 'schema-table-name open';
+    nameDiv.textContent = table;
+    nameDiv.onclick = () => {
+      nameDiv.classList.toggle('open');
+      colsDiv.style.display = nameDiv.classList.contains('open') ? 'block' : 'none';
+    };
+    
+    const colsDiv = document.createElement('div');
+    colsDiv.className = 'schema-columns';
+    cols.forEach(col => {
+      const parts = col.split(' ');
+      const name = parts[0];
+      const type = parts[1];
+      const isPK = col.includes('PK');
+      const colDiv = document.createElement('div');
+      colDiv.className = 'schema-col' + (isPK ? ' schema-col-pk' : '');
+      colDiv.innerHTML = `${name}<span class="schema-col-type">${type}</span>`;
+      colsDiv.appendChild(colDiv);
+    });
+    
+    div.appendChild(nameDiv);
+    div.appendChild(colsDiv);
+    container.appendChild(div);
+  }
+}
+
+function loadExercise(index) {
+  const exercises = DATABASES[currentDb].exercises;
+  if(index < 0 || index >= exercises.length) return;
+  currentExercise = exercises[index];
+  
+  document.getElementById('ex-num').textContent = '#' + currentExercise.id;
+  document.getElementById('ex-question').textContent = currentExercise.question;
+  document.getElementById('ex-cat').textContent = currentExercise.category.charAt(0).toUpperCase() + currentExercise.category.slice(1);
+  document.getElementById('sql-editor').value = '';
+  document.getElementById('hint-box').classList.remove('visible');
+  hintVisible = false;
+  clearResults();
+  renderExercises();
+  updateProgress();
+}
+
+function clearResults() {
+  lastResult = null;
+  lastExpected = null;
+  setStatus('');
+  document.getElementById('results-content').innerHTML = '<div class="result-message info">Ejecuta una consulta para ver los resultados aquí.</div>';
+}
+
+// ─── QUERY EXECUTION ──────────────────────────────────────────────────────────
+function runQuery() {
+  const sql = document.getElementById('sql-editor').value.trim();
+  if(!sql) return;
+  
+  setStatus('running', 'Ejecutando...');
+  
+  try {
+    const result = db.exec(sql);
+    lastResult = result;
+    if(result.length === 0) {
+      document.getElementById('results-content').innerHTML = '<div class="result-message success">✓ Consulta ejecutada correctamente (sin resultados)</div>';
+      setStatus('');
+    } else {
+      showTab('output');
+      renderTable(result[0], 'output');
+      setStatus('');
+    }
+  } catch(e) {
+    document.getElementById('results-content').innerHTML = `<div class="result-message error">⚠ Error SQL: ${e.message}</div>`;
+    setStatus('error', 'Error');
+    showToast('⚠ ' + e.message, 'incorrect');
+  }
+}
+
+function checkAnswer() {
+  const sql = document.getElementById('sql-editor').value.trim();
+  if(!sql || !currentExercise) {
+    showToast('Escribe primero tu consulta SQL', 'info');
+    return;
+  }
+  
+  try {
+    const userResult = db.exec(sql);
+    const expectedResult = db.exec(currentExercise.answer);
+    
+    lastResult = userResult;
+    lastExpected = expectedResult;
+    
+    const userRows = userResult.length ? JSON.stringify(userResult[0].values) : '[]';
+    const expRows = expectedResult.length ? JSON.stringify(expectedResult[0].values) : '[]';
+    
+    const isCorrect = userRows === expRows;
+    
+    if(isCorrect) {
+      solved[currentDb + '_' + currentExercise.id] = true;
+      setStatus('correct', '¡Correcto!');
+      showToast('🎉 ¡Respuesta correcta!', 'correct');
+      if(userResult.length) renderTable(userResult[0], 'output');
+    } else {
+      setStatus('incorrect', 'Incorrecto');
+      showToast('✗ El resultado no es el esperado', 'incorrect');
+      if(userResult.length) renderTable(userResult[0], 'output');
+      if(expectedResult.length) lastExpected = expectedResult;
+    }
+    
+    renderExercises();
+    updateProgress();
+  } catch(e) {
+    document.getElementById('results-content').innerHTML = `<div class="result-message error">⚠ Error SQL: ${e.message}</div>`;
+    setStatus('error', 'Error');
+    showToast('⚠ ' + e.message, 'incorrect');
+  }
+}
+
+function renderTable(result, tab) {
+  if(!result) return;
+  const { columns, values } = result;
+  
+  let html = '<div class="result-table-wrap"><table class="result-table"><thead><tr>';
+  columns.forEach(col => { html += `<th>${col}</th>`; });
+  html += '</tr></thead><tbody>';
+  
+  if(values.length === 0) {
+    html += `<tr><td colspan="${columns.length}" style="text-align:center;color:var(--text3);font-style:italic;">Sin resultados</td></tr>`;
+  } else {
+    values.forEach(row => {
+      html += '<tr>';
+      row.forEach(val => {
+        html += val === null
+          ? '<td><span class="null-value">NULL</span></td>'
+          : `<td>${val}</td>`;
+      });
+      html += '</tr>';
+    });
+  }
+  
+  html += `</tbody></table></div>`;
+  html += `<div style="padding:6px 1.5rem;font-size:0.72rem;color:var(--text3);font-family:var(--mono)">${values.length} fila${values.length !== 1 ? 's' : ''}</div>`;
+  
+  if(tab === 'output' && activeTab === 'output') {
+    document.getElementById('results-content').innerHTML = html;
+  }
+  
+  if(tab === 'expected' && activeTab === 'expected') {
+    document.getElementById('results-content').innerHTML = html;
+  }
+}
+
+// ─── TABS ──────────────────────────────────────────────────────────────────────
+function showTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.results-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.results-tab')[tab === 'output' ? 0 : 1].classList.add('active');
+  
+  if(tab === 'output') {
+    if(lastResult && lastResult.length) renderTable(lastResult[0], 'output');
+    else if(!lastResult) document.getElementById('results-content').innerHTML = '<div class="result-message info">Ejecuta una consulta para ver los resultados aquí.</div>';
+  } else {
+    if(lastExpected && lastExpected.length) renderTable(lastExpected[0], 'expected');
+    else {
+      if(currentExercise) {
+        try {
+          const exp = db.exec(currentExercise.answer);
+          lastExpected = exp;
+          if(exp.length) renderTable(exp[0], 'expected');
+          else document.getElementById('results-content').innerHTML = '<div class="result-message info">Sin datos esperados</div>';
+        } catch(e) {
+          document.getElementById('results-content').innerHTML = '<div class="result-message error">Error al obtener resultado esperado</div>';
+        }
+      } else {
+        document.getElementById('results-content').innerHTML = '<div class="result-message info">Selecciona un ejercicio primero.</div>';
+      }
+    }
+  }
+}
+
+// ─── UI HELPERS ───────────────────────────────────────────────────────────────
+function setStatus(type, text) {
+  const pill = document.getElementById('status-pill');
+  pill.className = 'status-pill' + (type ? ' ' + type : '');
+  pill.textContent = text || '';
+}
+
+function toggleHint() {
+  hintVisible = !hintVisible;
+  const box = document.getElementById('hint-box');
+  if(hintVisible && currentExercise) {
+    box.textContent = '💡 ' + currentExercise.hint;
+    box.classList.add('visible');
+  } else {
+    box.classList.remove('visible');
+  }
+}
+
+function clearEditor() {
+  document.getElementById('sql-editor').value = '';
+  document.getElementById('sql-editor').focus();
+}
+
+function updateProgress() {
+  const exercises = DATABASES[currentDb].exercises;
+  const total = exercises.length;
+  const done = exercises.filter(e => solved[currentDb + '_' + e.id]).length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = pct + '% completado';
+  document.getElementById('solved-badge').textContent = `${done} / ${total} resueltos`;
+}
+
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show ' + type;
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ─── EVENTS ───────────────────────────────────────────────────────────────────
+document.getElementById('db-select').addEventListener('change', async function() {
+  currentDb = this.value;
+  currentExercise = null;
+  filterCategory = 'all';
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.filter-tab[data-filter="all"]').classList.add('active');
+  await loadDatabase(currentDb);
+  renderExercises();
+  renderSchema();
+  clearResults();
+  updateProgress();
+  document.getElementById('ex-question').textContent = 'Selecciona un ejercicio del panel izquierdo para comenzar.';
+  document.getElementById('ex-num').textContent = '#—';
+  document.getElementById('ex-cat').textContent = '—';
+});
+
+document.getElementById('filter-tabs').addEventListener('click', function(e) {
+  if(!e.target.classList.contains('filter-tab')) return;
+  filterCategory = e.target.dataset.filter;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  e.target.classList.add('active');
+  renderExercises();
+});
+
+document.getElementById('sql-editor').addEventListener('keydown', function(e) {
+  if((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runQuery();
+  }
+  if(e.key === 'Tab') {
+    e.preventDefault();
+    const start = this.selectionStart;
+    const end = this.selectionEnd;
+    this.value = this.value.substring(0,start) + '  ' + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = start + 2;
+  }
+});
+
+// ─── START ────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
